@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Loan & Interest Calculator</title>
+  <style>
+    :root {
+      --bg-page: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+      --accent-interest: #dc2626;
+      --accent-interest-soft: #fef2f2;
+      --accent-interest-text: #b91c1c;
+      --accent-principal: #10b981;
+      --accent-purple: #7c3aed;
+      --accent-purple-soft: #f5f3ff;
+      --border: #e2e8f0;
+      --shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.06), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
+      --radius-lg: 16px;
+      --radius-md: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.5;
+      padding: 1.5rem 1rem 3rem;
+    }
+
+    .container {
+      max-width: 1060px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    header h1 {
+      font-size: clamp(1.6rem, 3vw, 2.2rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+      margin-bottom: 0.4rem;
+    }
+
+    header p {
+      color: var(--text-muted);
+      font-size: 0.98rem;
+      max-width: 580px;
+      margin: 0 auto;
+    }
+
+    .calculator-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    @media (max-width: 840px) {
+      .calculator-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      padding: 1.75rem;
+    }
+
+    @media (max-width: 480px) {
+      .card {
+        padding: 1.25rem;
+      }
+    }
+
+    .section-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--text-main);
+    }
+
+    .form-group {
+      margin-bottom: 1.35rem;
+    }
+
+    .label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.45rem;
+      gap: 0.5rem;
+    }
+
+    label {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .helper-badge {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+    }
+
+    .input-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-prefix,
+    .input-suffix {
+      position: absolute;
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 0.95rem;
+      pointer-events: none;
+    }
+
+    .input-prefix {
+      left: 0.9rem;
+    }
+
+    .input-suffix {
+      right: 0.9rem;
+    }
+
+    input[type="number"] {
+      width: 100%;
+      padding: 0.7rem 0.9rem;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text-main);
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      transition: border-color 0.18s, box-shadow 0.18s;
+      -moz-appearance: textfield;
+    }
+
+    input[type="number"]::-webkit-outer-spin-button,
+    input[type="number"]::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    input[type="number"]:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    .has-prefix input[type="number"] {
+      padding-left: 1.85rem;
+    }
+
+    .has-suffix input[type="number"] {
+      padding-right: 2.2rem;
+    }
+
+    .has-suffix-wide input[type="number"] {
+      padding-right: 5.75rem;
+    }
+
+    .down-payment-box {
+      background: var(--bg-subtle);
+      padding: 1rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+    }
+
+    .dp-inputs {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 0.75rem;
+      margin-top: 0.5rem;
+    }
+
+    .net-loan-banner {
+      margin-top: 0.75rem;
+      padding-top: 0.65rem;
+      border-top: 1px dashed #cbd5e1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.88rem;
+    }
+
+    .net-loan-banner span:first-child {
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .net-loan-banner strong {
+      color: var(--text-main);
+      font-size: 0.98rem;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 6px;
+      background: #cbd5e1;
+      border-radius: 999px;
+      outline: none;
+      margin-top: 0.75rem;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--primary);
+      cursor: pointer;
+      border: 2px solid #fff;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+      transition: transform 0.15s;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
+
+    .preset-pills {
+      display: flex;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+      margin-top: 0.6rem;
+    }
+
+    .pill-btn {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 0.35rem 0.7rem;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s;
+      min-height: 32px;
+    }
+
+    .pill-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .pill-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    /* Right Column Output Styling */
+    .right-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    /* Top Portion: Overall Life-of-Loan Interest Percentage */
+    .lifetime-share-card {
+      background: var(--accent-purple-soft);
+      border: 1.5px solid #ddd6fe;
+      border-radius: var(--radius-lg);
+      padding: 1.4rem 1.5rem;
+      box-shadow: var(--shadow);
+    }
+
+    .share-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .share-title {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: #5b21b6;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .share-subtitle {
+      font-size: 0.84rem;
+      color: #6d28d9;
+      margin-top: 0.15rem;
+    }
+
+    .share-pct-badge {
+      font-size: clamp(1.65rem, 3.5vw, 2.15rem);
+      font-weight: 900;
+      color: #5b21b6;
+      line-height: 1;
+      white-space: nowrap;
+    }
+
+    .bar-track {
+      height: 14px;
+      width: 100%;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+      margin-bottom: 0.7rem;
+    }
+
+    .bar-interest-total {
+      background: var(--accent-purple);
+      height: 100%;
+      transition: width 0.3s ease;
+    }
+
+    .bar-principal-total {
+      background: var(--accent-principal);
+      height: 100%;
+      transition: width 0.3s ease;
+    }
+
+    .share-breakdown-row {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      font-size: 0.85rem;
+      color: #4c1d95;
+      font-weight: 600;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    /* Bottom Piece: Total Monthly Payment, Monthly Interest & Life of Loan Interest */
+    .hero-result {
+      text-align: center;
+      padding: 1.25rem;
+      background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+      color: #fff;
+      border-radius: var(--radius-md);
+    }
+
+    .hero-result .hero-label {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      opacity: 0.88;
+      font-weight: 600;
+    }
+
+    .hero-result .hero-value {
+      font-size: clamp(2rem, 4.5vw, 2.75rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 0.2rem 0;
+    }
+
+    .hero-result .hero-sub {
+      font-size: 0.85rem;
+      opacity: 0.9;
+    }
+
+    .two-portions-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.1rem;
+    }
+
+    @media (max-width: 560px) {
+      .two-portions-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .portion-card {
+      background: #ffffff;
+      border: 2px solid #fca5a5;
+      border-top: 5px solid #dc2626;
+      border-radius: var(--radius-md);
+      padding: 1.35rem 1.25rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 8px 20px -4px rgba(220, 38, 38, 0.14);
+    }
+
+    .portion-tag {
+      font-size: 0.82rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.55rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      color: #b91c1c;
+    }
+
+    .alert-icon-red {
+      color: #dc2626;
+      flex-shrink: 0;
+    }
+
+    .portion-equation {
+      font-size: 1.48rem;
+      font-weight: 800;
+      line-height: 1.25;
+      margin-bottom: 0.65rem;
+      color: var(--text-main);
+      letter-spacing: -0.01em;
+    }
+
+    .interest-amount-red {
+      color: #dc2626;
+      font-weight: 900;
+      font-size: 1.68rem;
+      display: inline-block;
+    }
+
+    .inline-red-bold {
+      color: #dc2626;
+      font-weight: 900;
+      font-size: 1.05rem;
+    }
+
+    .portion-note {
+      font-size: 0.94rem;
+      line-height: 1.48;
+      color: #334155;
+      font-weight: 500;
+    }
+
+    /* Summary Table */
+    .summary-list {
+      border-top: 1px solid var(--border);
+      margin-top: 1.15rem;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.68rem 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.93rem;
+    }
+
+    .summary-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .summary-row span:first-child {
+      color: var(--text-muted);
+    }
+
+    .summary-row:last-child span:first-child {
+      color: var(--text-main);
+    }
+
+    .warning-text {
+      color: #dc2626;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-top: 0.4rem;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Loan &amp; Lifetime Interest Calculator</h1>
+      <p>Enter your purchase price, down payment, interest rate, and remaining number of payments to see your overall life-of-loan interest share, total monthly payment, monthly interest, and life-of-loan interest.</p>
+    </header>
+
+    <div class="calculator-grid">
+      <!-- LEFT COLUMN: INPUTS -->
+      <section class="card" aria-label="Loan Inputs">
+        <h2 class="section-title">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="16" y1="14" x2="16" y2="18"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/></svg>
+          Loan Details
+        </h2>
+
+        <div class="form-group">
+          <div class="label-row">
+            <label for="purchasePrice">Purchase / Current Balance</label>
+          </div>
+          <div class="input-wrapper has-prefix">
+            <span class="input-prefix">$</span>
+            <input type="number" id="purchasePrice" value="35000" min="0" step="500" />
+          </div>
+          <input type="range" id="purchasePriceSlider" min="1000" max="1000000" step="1000" value="35000" aria-label="Purchase Price Slider" />
+        </div>
+
+        <div class="form-group down-payment-box">
+          <div class="label-row">
+            <label for="downPaymentAmount">Down Payment</label>
+            <span class="helper-badge" id="dpBadge">20.0% Down</span>
+          </div>
+          <div class="dp-inputs">
+            <div class="input-wrapper has-prefix">
+              <span class="input-prefix">$</span>
+              <input type="number" id="downPaymentAmount" value="7000" min="0" step="100" aria-label="Down Payment Dollar Amount" />
+            </div>
+            <div class="input-wrapper has-suffix">
+              <input type="number" id="downPaymentPercent" value="20" min="0" max="100" step="0.5" aria-label="Down Payment Percentage" />
+              <span class="input-suffix">%</span>
+            </div>
+          </div>
+          <input type="range" id="downPaymentSlider" min="0" max="100" step="1" value="20" aria-label="Down Payment Percentage Slider" />
+          <p class="warning-text" id="dpWarning">Down payment exceeds purchase price; loan amount set to $0.</p>
+          <div class="net-loan-banner">
+            <span>Net Principal Balance:</span>
+            <strong id="netPrincipalDisplay">$28,000.00</strong>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <div class="label-row">
+            <label for="interestRate">Annual Interest Rate (APR)</label>
+          </div>
+          <div class="input-wrapper has-suffix">
+            <input type="number" id="interestRate" value="6.5" min="0" max="50" step="0.1" />
+            <span class="input-suffix">%</span>
+          </div>
+          <input type="range" id="interestRateSlider" min="0" max="25" step="0.1" value="6.5" aria-label="Interest Rate Slider" />
+        </div>
+
+        <div class="form-group" style="margin-bottom: 0;">
+          <div class="label-row">
+            <label for="numPayments">Number of Payments Left</label>
+            <span class="helper-badge" id="durationBadge">5 Years</span>
+          </div>
+          <div class="input-wrapper has-suffix-wide">
+            <input type="number" id="numPayments" value="60" min="1" max="600" step="1" />
+            <span class="input-suffix">payments</span>
+          </div>
+          <input type="range" id="numPaymentsSlider" min="1" max="360" step="1" value="60" aria-label="Number of Payments Slider" />
+          <div class="preset-pills" id="paymentPresets">
+            <button type="button" class="pill-btn" data-payments="12">12 pmts</button>
+            <button type="button" class="pill-btn" data-payments="24">24 pmts</button>
+            <button type="button" class="pill-btn" data-payments="36">36 pmts</button>
+            <button type="button" class="pill-btn" data-payments="48">48 pmts</button>
+            <button type="button" class="pill-btn active" data-payments="60">60 pmts</button>
+            <button type="button" class="pill-btn" data-payments="72">72 pmts</button>
+            <button type="button" class="pill-btn" data-payments="180">180 pmts</button>
+            <button type="button" class="pill-btn" data-payments="360">360 pmts</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT COLUMN: RESULTS -->
+      <div class="right-stack">
+        <!-- TOP PIECE: OVERALL LIFE-OF-LOAN PERCENTAGE GOING TO INTEREST ALONE -->
+        <section class="lifetime-share-card" aria-label="Life of Loan Interest Percentage">
+          <div class="share-header">
+            <div>
+              <div class="share-title">Life-of-Loan Interest Share</div>
+              <div class="share-subtitle" id="lifetimeShareDesc">Percentage of your total payments throughout the life of the loan that goes toward interest alone</div>
+            </div>
+            <div class="share-pct-badge" id="lifetimeInterestPct">14.8%</div>
+          </div>
+
+          <div class="bar-track" role="img" aria-label="Total interest versus principal share across all payments">
+            <div class="bar-interest-total" id="lifetimeInterestBar" style="width: 14.8%;"></div>
+            <div class="bar-principal-total" id="lifetimePrincipalBar" style="width: 85.2%;"></div>
+          </div>
+
+          <div class="share-breakdown-row">
+            <div class="legend-item">
+              <span class="dot" style="background: var(--accent-purple);"></span>
+              <span id="lifetimeInterestDollarLabel">Interest Alone: $4,871.13 (14.8%)</span>
+            </div>
+            <div class="legend-item">
+              <span class="dot" style="background: var(--accent-principal);"></span>
+              <span id="lifetimePrincipalDollarLabel">Principal Balance: $28,000.00 (85.2%)</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- BOTTOM PIECE: TOTAL MONTHLY PAYMENT, MONTHLY INTEREST & LIFE OF LOAN INTEREST -->
+        <section class="card" aria-label="Total Monthly Payment, Monthly Interest, and Life of Loan Interest">
+          <h2 class="section-title">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+            Payment &amp; Interest Breakdown
+          </h2>
+
+          <div class="summary-list" style="border-top: none; margin-top: 0; margin-bottom: 1.25rem;">
+            <div class="summary-row" style="padding-top: 0;">
+              <span>Purchase / Starting Balance</span>
+              <strong id="summaryPrice">$35,000.00</strong>
+            </div>
+            <div class="summary-row">
+              <span>Down Payment</span>
+              <strong id="summaryDownPayment">-$7,000.00</strong>
+            </div>
+            <div class="summary-row">
+              <span>Net Principal Balance</span>
+              <strong id="summaryPrincipal">$28,000.00</strong>
+            </div>
+            <div class="summary-row">
+              <span>Total of All Remaining Payments</span>
+              <strong id="summaryTotalLoanCost">$32,871.13</strong>
+            </div>
+          </div>
+
+          <div class="hero-result">
+            <div class="hero-label">Total Monthly Payment</div>
+            <div class="hero-value" id="monthlyPayment">$547.85</div>
+            <div class="hero-sub" id="payoffSummary">60 monthly payments remaining</div>
+          </div>
+
+          <div class="two-portions-grid" style="margin-top: 1.25rem;">
+            <div class="portion-card portion-monthly">
+              <div>
+                <div class="portion-tag">
+                  <svg class="alert-icon-red" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                  Monthly Payment Interest
+                </div>
+                <div class="portion-equation" id="monthlyInterestHeadline">Monthly = <span class="interest-amount-red">$81.19</span> interest</div>
+              </div>
+              <div class="portion-note" id="monthlyRolloverNote">
+                Average monthly interest (Next month rollover: <span class="inline-red-bold">$151.67</span>)
+              </div>
+            </div>
+
+            <div class="portion-card portion-lifetime">
+              <div>
+                <div class="portion-tag">
+                  <svg class="alert-icon-red" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                  Life of Loan Interest
+                </div>
+                <div class="portion-equation" id="lifetimeInterestHeadline">Life of Loan = <span class="interest-amount-red">$4,871.13</span> interest</div>
+              </div>
+              <div class="portion-note" id="lifetimeInterestNote">
+                Total interest paid over <span class="inline-red-bold">60 payments</span> (<span class="inline-red-bold">+17.4%</span> over principal)
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function initCalculator() {
+      const purchasePriceInput = document.getElementById("purchasePrice");
+      const purchasePriceSlider = document.getElementById("purchasePriceSlider");
+      const dpAmountInput = document.getElementById("downPaymentAmount");
+      const dpPercentInput = document.getElementById("downPaymentPercent");
+      const dpSlider = document.getElementById("downPaymentSlider");
+      const dpBadge = document.getElementById("dpBadge");
+      const dpWarning = document.getElementById("dpWarning");
+      const netPrincipalDisplay = document.getElementById("netPrincipalDisplay");
+
+      const interestRateInput = document.getElementById("interestRate");
+      const interestRateSlider = document.getElementById("interestRateSlider");
+      const numPaymentsInput = document.getElementById("numPayments");
+      const numPaymentsSlider = document.getElementById("numPaymentsSlider");
+      const durationBadge = document.getElementById("durationBadge");
+      const presetButtons = document.querySelectorAll("#paymentPresets .pill-btn");
+
+      const monthlyPaymentEl = document.getElementById("monthlyPayment");
+      const payoffSummaryEl = document.getElementById("payoffSummary");
+
+      const monthlyInterestHeadlineEl = document.getElementById("monthlyInterestHeadline");
+      const monthlyRolloverNoteEl = document.getElementById("monthlyRolloverNote");
+      const lifetimeInterestHeadlineEl = document.getElementById("lifetimeInterestHeadline");
+      const lifetimeInterestNoteEl = document.getElementById("lifetimeInterestNote");
+
+      const lifetimeShareDescEl = document.getElementById("lifetimeShareDesc");
+      const lifetimeInterestPctEl = document.getElementById("lifetimeInterestPct");
+      const lifetimeInterestBarEl = document.getElementById("lifetimeInterestBar");
+      const lifetimePrincipalBarEl = document.getElementById("lifetimePrincipalBar");
+      const lifetimeInterestDollarLabelEl = document.getElementById("lifetimeInterestDollarLabel");
+      const lifetimePrincipalDollarLabelEl = document.getElementById("lifetimePrincipalDollarLabel");
+
+      const summaryPriceEl = document.getElementById("summaryPrice");
+      const summaryDownPaymentEl = document.getElementById("summaryDownPayment");
+      const summaryPrincipalEl = document.getElementById("summaryPrincipal");
+      const summaryTotalLoanCostEl = document.getElementById("summaryTotalLoanCost");
+
+      function formatCurrency(val) {
+        const num = isFinite(val) ? val : 0;
+        return "$" + num.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+      }
+
+      function formatDurationText(months) {
+        const yrs = Math.floor(months / 12);
+        const remMonths = months % 12;
+        if (yrs === 0) {
+          return remMonths + " Month" + (remMonths === 1 ? "" : "s");
+        }
+        if (remMonths === 0) {
+          return yrs + " Year" + (yrs === 1 ? "" : "s");
+        }
+        return yrs + " yr " + remMonths + " mo";
+      }
+
+      function syncFromDollarAmount() {
+        const price = Math.max(0, parseFloat(purchasePriceInput.value) || 0);
+        const dpDollar = Math.max(0, parseFloat(dpAmountInput.value) || 0);
+        const pct = price > 0 ? Math.min(100, (dpDollar / price) * 100) : 0;
+        dpPercentInput.value = Number(pct.toFixed(2));
+        dpSlider.value = Math.min(100, pct);
+        calculateLoan();
+      }
+
+      function syncFromPercentage(pctValue) {
+        const price = Math.max(0, parseFloat(purchasePriceInput.value) || 0);
+        const pct = Math.max(0, Math.min(100, parseFloat(pctValue) || 0));
+        const dpDollar = (price * pct) / 100;
+        dpAmountInput.value = Number(dpDollar.toFixed(2));
+        dpPercentInput.value = Number(pct.toFixed(2));
+        dpSlider.value = pct;
+        calculateLoan();
+      }
+
+      function syncPresetButtons(totalPayments) {
+        presetButtons.forEach(function (btn) {
+          const btnPayments = parseInt(btn.getAttribute("data-payments"), 10);
+          btn.classList.toggle("active", btnPayments === totalPayments);
+        });
+      }
+
+      function calculateLoan() {
+        const price = Math.max(0, parseFloat(purchasePriceInput.value) || 0);
+        const dpDollar = Math.max(0, parseFloat(dpAmountInput.value) || 0);
+
+        dpWarning.style.display = dpDollar > price ? "block" : "none";
+
+        const principal = Math.max(0, price - dpDollar);
+        const effectivePct = price > 0 ? Math.min(100, (dpDollar / price) * 100) : 0;
+
+        dpBadge.textContent = effectivePct.toFixed(1) + "% Down";
+        netPrincipalDisplay.textContent = formatCurrency(principal);
+
+        const annualRate = Math.max(0, parseFloat(interestRateInput.value) || 0);
+        const totalPayments = Math.max(1, parseInt(numPaymentsInput.value, 10) || 1);
+
+        durationBadge.textContent = formatDurationText(totalPayments);
+        syncPresetButtons(totalPayments);
+
+        const monthlyRate = annualRate / 100 / 12;
+        let monthlyPayment = 0;
+
+        if (principal > 0) {
+          if (monthlyRate === 0) {
+            monthlyPayment = principal / totalPayments;
+          } else {
+            const factor = Math.pow(1 + monthlyRate, totalPayments);
+            monthlyPayment = (principal * (monthlyRate * factor)) / (factor - 1);
+          }
+        }
+
+        const totalPaid = monthlyPayment * totalPayments;
+        const totalInterest = Math.max(0, totalPaid - principal);
+
+        // Next month rollover interest & average monthly interest
+        const firstMonthInterest = Math.min(monthlyPayment, principal * monthlyRate);
+        const avgMonthlyInterest = totalPayments > 0 ? totalInterest / totalPayments : 0;
+
+        // Update Monthly Payment Hero (Bottom Section)
+        monthlyPaymentEl.textContent = formatCurrency(monthlyPayment);
+        payoffSummaryEl.textContent = totalPayments + " monthly payment" + (totalPayments === 1 ? "" : "s") + " remaining";
+
+        // Update Monthly Payment Interest (White card, red alert icon & large red dollar amounts)
+        monthlyInterestHeadlineEl.innerHTML =
+          'Monthly = <span class="interest-amount-red">' + formatCurrency(avgMonthlyInterest) + "</span> interest";
+        monthlyRolloverNoteEl.innerHTML =
+          'Average monthly interest (Next month rollover: <span class="inline-red-bold">' + formatCurrency(firstMonthInterest) + "</span>)";
+
+        // Update Life of Loan Interest (White card, red alert icon, large red dollar amount & bold red payments)
+        lifetimeInterestHeadlineEl.innerHTML =
+          'Life of Loan = <span class="interest-amount-red">' + formatCurrency(totalInterest) + "</span> interest";
+        if (principal > 0) {
+          const interestMarkup = (totalInterest / principal) * 100;
+          lifetimeInterestNoteEl.innerHTML =
+            'Total interest paid over <span class="inline-red-bold">' + totalPayments + " payment" + (totalPayments === 1 ? "" : "s") + '</span> (<span class="inline-red-bold">+' + interestMarkup.toFixed(1) + "%</span> over principal)";
+        } else {
+          lifetimeInterestNoteEl.textContent = "No loan balance remaining after down payment";
+        }
+
+        // Update Overall Life-of-Loan Percentage Going Toward Interest Alone (Top Section)
+        if (totalPaid > 0 && principal > 0) {
+          const lifetimeIntShare = (totalInterest / totalPaid) * 100;
+          const lifetimePrinShare = Math.max(0, 100 - lifetimeIntShare);
+
+          lifetimeInterestPctEl.textContent = lifetimeIntShare.toFixed(1) + "%";
+          lifetimeShareDescEl.textContent =
+            "Percentage of your " + formatCurrency(totalPaid) + " total payments throughout the life of the loan that goes toward interest alone";
+
+          lifetimeInterestBarEl.style.width = lifetimeIntShare + "%";
+          lifetimePrincipalBarEl.style.width = lifetimePrinShare + "%";
+
+          lifetimeInterestDollarLabelEl.textContent =
+            "Interest Alone: " + formatCurrency(totalInterest) + " (" + lifetimeIntShare.toFixed(1) + "%)";
+          lifetimePrincipalDollarLabelEl.textContent =
+            "Principal Balance: " + formatCurrency(principal) + " (" + lifetimePrinShare.toFixed(1) + "%)";
+        } else {
+          lifetimeInterestPctEl.textContent = "0.0%";
+          lifetimeShareDescEl.textContent = "No interest charged when loan balance or APR is 0";
+          lifetimeInterestBarEl.style.width = "0%";
+          lifetimePrincipalBarEl.style.width = "100%";
+          lifetimeInterestDollarLabelEl.textContent = "Interest Alone: $0.00 (0.0%)";
+          lifetimePrincipalDollarLabelEl.textContent = "Principal Balance: $0.00 (100.0%)";
+        }
+
+        // Update Balance Summary
+        summaryPriceEl.textContent = formatCurrency(price);
+        summaryDownPaymentEl.textContent = "-" + formatCurrency(Math.min(price, dpDollar));
+        summaryPrincipalEl.textContent = formatCurrency(principal);
+        summaryTotalLoanCostEl.textContent = formatCurrency(totalPaid);
+      }
+
+      purchasePriceInput.addEventListener("input", function () {
+        purchasePriceSlider.value = Math.min(1000000, Math.max(0, purchasePriceInput.value || 0));
+        syncFromPercentage(dpPercentInput.value);
+      });
+
+      purchasePriceSlider.addEventListener("input", function () {
+        purchasePriceInput.value = purchasePriceSlider.value;
+        syncFromPercentage(dpPercentInput.value);
+      });
+
+      dpAmountInput.addEventListener("input", syncFromDollarAmount);
+      dpPercentInput.addEventListener("input", function () { syncFromPercentage(dpPercentInput.value); });
+      dpSlider.addEventListener("input", function () { syncFromPercentage(dpSlider.value); });
+
+      interestRateInput.addEventListener("input", function () {
+        interestRateSlider.value = Math.min(25, Math.max(0, interestRateInput.value || 0));
+        calculateLoan();
+      });
+
+      interestRateSlider.addEventListener("input", function () {
+        interestRateInput.value = interestRateSlider.value;
+        calculateLoan();
+      });
+
+      numPaymentsInput.addEventListener("input", function () {
+        numPaymentsSlider.value = Math.min(360, Math.max(1, numPaymentsInput.value || 1));
+        calculateLoan();
+      });
+
+      numPaymentsSlider.addEventListener("input", function () {
+        numPaymentsInput.value = numPaymentsSlider.value;
+        calculateLoan();
+      });
+
+      presetButtons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          const payments = parseInt(btn.getAttribute("data-payments"), 10);
+          numPaymentsInput.value = payments;
+          numPaymentsSlider.value = Math.min(360, payments);
+          calculateLoan();
+        });
+      });
+
+      calculateLoan();
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", initCalculator);
+    } else {
+      initCalculator();
+    }
+  </script>
+</body>
+</html>
