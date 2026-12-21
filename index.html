@@ -372,39 +372,6 @@
       display: inline-block;
     }
 
-    /* Clean White Total Monthly Payment Tile */
-    .hero-result {
-      text-align: center;
-      padding: 1.1rem 1.25rem;
-      background: #ffffff;
-      color: var(--text-main);
-      border: 1.5px solid var(--border);
-      border-radius: var(--radius-md);
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
-    }
-
-    .hero-result .hero-label {
-      font-size: 0.82rem;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--text-muted);
-      font-weight: 700;
-    }
-
-    .hero-result .hero-value {
-      font-size: clamp(1.75rem, 3.8vw, 2.25rem);
-      font-weight: 800;
-      color: var(--text-main);
-      letter-spacing: -0.02em;
-      margin: 0.15rem 0;
-    }
-
-    .hero-result .hero-sub {
-      font-size: 0.84rem;
-      color: var(--text-muted);
-      font-weight: 500;
-    }
-
     /* Stacked Interest Portions: Monthly + Annual Row on Top, Life of Loan Hero Below */
     .interest-portions-stack {
       display: flex;
@@ -573,7 +540,7 @@
   <div class="container">
     <header>
       <h1>Loan &amp; Lifetime Interest Calculator</h1>
-      <p>Enter your current loan balance, cash down or principal reduction, interest rate, and remaining number of payments to see your remaining interest share, total monthly payment, monthly interest, annual interest, and remaining life-of-loan interest.</p>
+      <p>Enter your current loan balance, cash down or principal reduction, interest rate, and remaining number of payments to see your remaining interest share, monthly interest, annual interest, and remaining life-of-loan interest.</p>
     </header>
 
     <div class="calculator-grid">
@@ -681,11 +648,11 @@
           </div>
         </section>
 
-        <!-- BOTTOM PIECE: TOTAL MONTHLY PAYMENT, MONTHLY INTEREST, ANNUAL INTEREST & LIFE OF LOAN INTEREST -->
-        <section class="card" aria-label="Total Monthly Payment, Monthly Interest, Annual Interest, and Life of Loan Interest">
+        <!-- BOTTOM PIECE: MONTHLY INTEREST, ANNUAL INTEREST & LIFE OF LOAN INTEREST -->
+        <section class="card" aria-label="Monthly Interest, Annual Interest, and Life of Loan Interest">
           <h2 class="section-title">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-            Payment &amp; Interest Breakdown
+            Interest Breakdown
           </h2>
 
           <div class="summary-list" style="border-top: none; margin-top: 0; margin-bottom: 1.25rem;">
@@ -705,12 +672,6 @@
               <span>Total of All Remaining Payments</span>
               <strong id="summaryTotalLoanCost">$32,871.13</strong>
             </div>
-          </div>
-
-          <div class="hero-result">
-            <div class="hero-label">Total Monthly Payment</div>
-            <div class="hero-value" id="monthlyPayment">$547.85</div>
-            <div class="hero-sub" id="payoffSummary">60 monthly payments remaining</div>
           </div>
 
           <div class="interest-portions-stack">
@@ -777,9 +738,6 @@
       const numPaymentsSlider = document.getElementById("numPaymentsSlider");
       const durationBadge = document.getElementById("durationBadge");
       const presetButtons = document.querySelectorAll("#paymentPresets .pill-btn");
-
-      const monthlyPaymentEl = document.getElementById("monthlyPayment");
-      const payoffSummaryEl = document.getElementById("payoffSummary");
 
       const monthlyInterestHeadlineEl = document.getElementById("monthlyInterestHeadline");
       const annualInterestHeadlineEl = document.getElementById("annualInterestHeadline");
@@ -877,10 +835,6 @@
         const avgMonthlyInterest = totalPayments > 0 ? totalInterest / totalPayments : 0;
         const yearsEquivalent = totalPayments / 12;
         const avgAnnualInterest = yearsEquivalent > 0 ? totalInterest / yearsEquivalent : 0;
-
-        // Update Monthly Payment Hero (Clean White Card)
-        monthlyPaymentEl.textContent = formatCurrency(monthlyPayment);
-        payoffSummaryEl.textContent = totalPayments + " monthly payment" + (totalPayments === 1 ? "" : "s") + " remaining";
 
         // Update Monthly Payment Interest
         monthlyInterestHeadlineEl.innerHTML =
